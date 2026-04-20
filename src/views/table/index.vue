@@ -157,6 +157,7 @@
                 :disabled="submitLoading"
                 filterable
                 clearable
+                multiple
               >
                 <el-option
                   v-for="item in cateOptions"
@@ -241,8 +242,9 @@ export default {
         status: ''
       },
       statusOptions: [
-        { label: '启用', value: '0' },
-        { label: '禁用', value: '1' }
+        { label: '草稿', value: '0' },
+        { label: '已发布', value: '1' },
+        { label: '已下架', value: '2' }
       ],
       cateOptions: [],
       tableData: [],
@@ -260,7 +262,7 @@ export default {
       dataForm: {
         title: '',
         author: '',
-        cate_id: '',
+        cate_id: [],
         status: '0',
         display_time: '',
         remark: ''
@@ -274,7 +276,7 @@ export default {
           { required: true, message: '请输入作者', trigger: 'blur' }
         ],
         cate_id: [
-          { required: true, message: '请选择分类', trigger: 'change' }
+          { required: true, type: 'array', message: '请选择分类', trigger: 'change' }
         ],
         status: [
           { required: true, message: '请选择状态', trigger: 'change' }
@@ -294,15 +296,17 @@ export default {
   methods: {
     getStatusLabel(status) {
       const map = {
-        '0': '启用',
-        '1': '禁用'
+        '0': '草稿',
+        '1': '已发布',
+        '2': '已下架'
       }
       return map[status] || status
     },
     getStatusType(status) {
       const map = {
-        '0': 'success',
-        '1': 'info'
+        '0': 'primary',
+        '1': 'success',
+        '2': 'warning'
       }
       return map[status] || ''
     },
@@ -367,7 +371,7 @@ export default {
       this.dataForm = {
         title: '',
         author: '',
-        cate_id: '',
+        cate_id: [],
         status: '0',
         display_time: '',
         remark: ''
@@ -384,7 +388,7 @@ export default {
       this.dataForm = {
         title: row.title || '',
         author: row.author || '',
-        cate_id: row.cate_id || '',
+        cate_id: Array.isArray(row.cate_id) ? row.cate_id : (row.cate_id ? [row.cate_id] : []),
         status: row.status || '0',
         display_time: row.display_time || '',
         remark: row.remark || ''
@@ -413,9 +417,9 @@ export default {
         this.$message.warning('请先选择要删除的记录')
         return
       }
-      const hasDisabled = this.selectedRows.some(row => row.status === '1')
-      if (hasDisabled) {
-        this.$message.warning('已禁用的记录无法删除')
+      const hasPublished = this.selectedRows.some(row => row.status === '1')
+      if (hasPublished) {
+        this.$message.warning('已发布的记录无法删除')
         return
       }
       this.$confirm(`确定要删除选中的 ${this.selectedRows.length} 条记录吗?`, '提示', {
