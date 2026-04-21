@@ -328,11 +328,20 @@ const localDb = {
         for (var item in whereObj) { // 查询whereObj中的值和tableData中的值是否一样
           if (1 || row.hasOwnProperty(item)) {
             whereObj[item] += ''
-            if (!_isBlank(whereObj[item]) && (row[item] === undefined ||
-                (row[item] + '').toUpperCase().indexOf(whereObj[item].toUpperCase()) === -1)) {
-              // if (!_isBlank(whereObj[item]) && (row[item] === undefined || !(row[item] + '').match(whereObj[item]))) {
-              selectFlag = false
-              break
+            if (!_isBlank(whereObj[item])) {
+              // 特殊处理 keyword 参数：在 title 和 author 字段中搜索
+              if (item === 'keyword') {
+                var titleMatch = row.title !== undefined && (row.title + '').toUpperCase().indexOf(whereObj[item].toUpperCase()) !== -1
+                var authorMatch = row.author !== undefined && (row.author + '').toUpperCase().indexOf(whereObj[item].toUpperCase()) !== -1
+                if (!titleMatch && !authorMatch) {
+                  selectFlag = false
+                  break
+                }
+              } else if (row[item] === undefined ||
+                  (row[item] + '').toUpperCase().indexOf(whereObj[item].toUpperCase()) === -1) {
+                selectFlag = false
+                break
+              }
             }
           } else {
             window.console.warn(item + ' is not exist in table,please update your whereObj')

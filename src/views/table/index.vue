@@ -312,12 +312,14 @@ export default {
     },
     getCateList() {
       this.$http.get('/vue-admin-simple/cate/list', {
-        params: { enabled: '1', limit: 999 }
+        params: { limit: 999 }
       }).then(res => {
-        this.cateOptions = (res.data.records || []).map(o => ({
-          value: o.id,
-          label: o.name
-        }))
+        this.cateOptions = (res.data.records || [])
+          .filter(o => o.enabled === '1')
+          .map(o => ({
+            value: o.id,
+            label: o.name
+          }))
       }).catch(err => {
         this.$message.error('获取分类列表失败')
       })
@@ -368,14 +370,6 @@ export default {
     handleAdd() {
       this.isEdit = false
       this.currentId = null
-      this.dataForm = {
-        title: '',
-        author: '',
-        cate_id: [],
-        status: '0',
-        display_time: '',
-        remark: ''
-      }
       this.submitLoading = false
       this.dialogVisible = true
       this.$nextTick(() => {
@@ -385,16 +379,21 @@ export default {
     handleEdit(row) {
       this.isEdit = true
       this.currentId = row.id
-      this.dataForm = {
-        title: row.title || '',
-        author: row.author || '',
-        cate_id: Array.isArray(row.cate_id) ? row.cate_id : (row.cate_id ? [row.cate_id] : []),
-        status: row.status || '0',
-        display_time: row.display_time || '',
-        remark: row.remark || ''
-      }
       this.submitLoading = false
       this.dialogVisible = true
+      this.$nextTick(() => {
+        this.$refs.dataForm && this.$refs.dataForm.resetFields()
+        this.$nextTick(() => {
+          this.dataForm = {
+            title: row.title || '',
+            author: row.author || '',
+            cate_id: Array.isArray(row.cate_id) ? row.cate_id : (row.cate_id ? [row.cate_id] : []),
+            status: row.status || '0',
+            display_time: row.display_time || '',
+            remark: row.remark || ''
+          }
+        })
+      })
     },
     handleDelete(row) {
       this.$confirm('此操作将永久删除该记录, 是否继续?', '提示', {
